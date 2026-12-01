@@ -24,6 +24,7 @@ type
     Show: string;       // send this rare visitor now: puffer | sub | angler
     Season: string;     // xmas = pretend it is December
     Shark, Spawn, Diver, Fish, Shrimp: Boolean;
+    ShrimpAt: Integer;   // test: the sponge (1 = leftmost) the first shrimp comes out of; 0 = any
     function IsOff(const Key: string): Boolean;
     procedure Load;
     procedure Save;
@@ -160,7 +161,13 @@ begin
   else if Name = 'spawn' then Spawn := Value = '1'
   else if Name = 'diver' then Diver := Value = '1'
   else if Name = 'fish' then Fish := Value = '1'
-  else if Name = 'shrimp' then Shrimp := Value = '1';
+  else if Name = 'shrimp' then
+  begin
+    // shrimp=1: a shrimp straight away; shrimp=1,3: out of the third sponge from the left
+    Shrimp := Value.StartsWith('1');
+    ShrimpAt := StrToIntDef(Value.Substring(Value.IndexOf(',') + 1), 0);
+    if Value.IndexOf(',') < 0 then ShrimpAt := 0;
+  end
 end;
 
 end.

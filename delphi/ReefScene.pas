@@ -119,6 +119,8 @@ type
     FDensity: Integer;
     // residents
     FShrimps: TArray<TShrimp>;
+    FShrimpBag: TArray<Integer>;   // the sponges still to be visited in this round (see UpdateShrimp)
+    FShrimpLast, FShrimpCount: Integer;
     FShrimpNext: Double;
     FColonies: TArray<TColony>;
     // coral spawning
@@ -391,6 +393,7 @@ begin
   BuildLight;
   BuildDecor;
   SetLength(FShrimps, FNearN);
+  FShrimpLast := -1;
   SetLength(FColonies, FNearN);
   for K := 0 to FNearN - 1 do
   begin
@@ -838,7 +841,8 @@ end;
 
 procedure TOceanScene.UpdateShrimp;
 var
-  K, Ti: Integer;
+  K, Ti, I, N: Integer;
+  X: Single;
   O, T: Single;
   Hid, Peek, Full, Tip, Up, Small, Big: TVec2;
   A: TAnim;
@@ -850,13 +854,48 @@ begin
     FShrimpNext := FNow + 30000;
     Exit;
   end;
-  // one of the sponges whose shrimp is not already out
-  K := Random(Length(FShrimps));
+  { Which sponge: on a wide reef (several screens) there are several. They take turns in a random order,
+    every sponge once before any has a second go, so the shrimp turns up on every screen and never twice
+    running in the same place. Sponges outside the picture (the reef's last section can reach past the
+    edge) are left out. }
+  if Length(FShrimpBag) = 0 then
+  begin
+    for I := 0 to High(FShrimps) do
+    begin
+      X := SecX(I, NearPeriod, 590 + FShrimps[I].Dx);
+      if (X > 80) and (X < FW - 80) then FShrimpBag := FShrimpBag + [I];
+    end;
+    if Length(FShrimpBag) = 0 then FShrimpBag := [0];
+    // shuffled; the new round does not start where the last one ended
+    for I := High(FShrimpBag) downto 1 do
+    begin
+      N := Random(I + 1);
+      K := FShrimpBag[I];
+      FShrimpBag[I] := FShrimpBag[N];
+      FShrimpBag[N] := K;
+    end;
+    N := High(FShrimpBag);
+    if (N > 0) and (FShrimpBag[N] = FShrimpLast) then
+    begin
+      FShrimpBag[N] := FShrimpBag[0];
+      FShrimpBag[0] := FShrimpLast;
+    end;
+    FShrimpCount := Length(FShrimpBag);
+  end;
+  K := FShrimpBag[High(FShrimpBag)];
+  if (FSet.ShrimpAt > 0) and (FSet.ShrimpAt <= Length(FShrimps)) then
+  begin
+    K := FSet.ShrimpAt - 1;
+    FSet.ShrimpAt := 0;
+  end
+  else
+    SetLength(FShrimpBag, High(FShrimpBag));
   if FShrimps[K].Anim.Running then
   begin
     FShrimpNext := FNow + 2000;
     Exit;
   end;
+  FShrimpLast := K;
   // a random tube, never the same one twice in a row
   if FShrimps[K].Last < 0 then
     Ti := Random(Length(ShrimpTubes))
@@ -903,7 +942,7 @@ begin
   A.Duration := T;
   A.Start;
   // a wider reef has more sponges, so a shrimp shows somewhere more often
-  FShrimpNext := FNow + (T * 1000 + Rnd(30, 75) * 1000) / Length(FShrimps);
+  FShrimpNext := FNow + (T * 1000 + Rnd(30, 75) * 1000) / Max(1, FShrimpCount);
 end;
 
 { ---------- bioluminescent plankton (only visible at night) ---------- }
