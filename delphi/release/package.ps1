@@ -3,8 +3,8 @@
 #   Reefscape-FMX-<version>-win64.zip   ReefscapeFMX.scr, ReefscapeFMX.exe, sk4d.dll + README.txt
 #   Reefscape-Setup-<version>.exe      the installer of the VCL screensaver (..\setup)
 #   SHA256SUMS.txt
-#   .\package.ps1 -Version 1.0.1
-param([string]$Version = '1.0.1')
+#   .\package.ps1 -Version 1.0.2
+param([string]$Version = '1.0.2')
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 

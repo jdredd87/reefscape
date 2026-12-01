@@ -1,9 +1,13 @@
+## New in 1.0.2
+
+- **The snapping shrimp gets around.** On a reef that spans several monitors there are several sponges. The shrimp now visits them in turn, in a random order, and never the same one twice running. Before, it could keep choosing the same sponge, or one that lay off the edge of the picture.
+
 ## New in 1.0.1
 
-- **An installer.** `Reefscape-Setup-1.0.1.exe` is one file to download and run; see below.
+- **An installer.** One file to download and run; see below.
 - **Lights sit at their own depth.** At night, Scuba Steve's torch beam, the submarine's headlight and the anglerfish's glowing lure used to shine over animals and corals that were nearer to you than they were. Nearer things now pass in front of the light, as they should. The beams look a little softer as a result, since they are now seen through the water in front of them.
 
-To update from the 1.0.0 zip, either replace the file(s) you installed with the new ones, or delete them and run the installer; your settings are kept.
+To update: run the new installer over the old one. If you installed from a zip, replace the file(s) with the new ones. Your settings are kept either way.
 
 ---
 
@@ -13,7 +17,7 @@ Reefscape for Windows, the animated coral reef screensaver: fish, sharks, turtle
 
 ## The easy way: the installer
 
-1. Download **Reefscape-Setup-1.0.1.exe** and run it.
+1. Download **Reefscape-Setup-1.0.2.exe** and run it.
 2. Windows may show "Windows protected your PC", because the file is not signed with a paid publisher certificate. Click **More info**, then **Run anyway**.
 3. Click **Install**. With the box "Make Reefscape my screensaver now" ticked, Screen Saver Settings opens with Reefscape chosen: set **Wait** to the minutes of idle time you want and click **OK**.
 
@@ -28,15 +32,15 @@ That is all. It installs the screensaver (the VCL build, the same `Reefscape.scr
 
 | Download | What you get | Choose it if |
 |---|---|---|
-| **Reefscape-Setup-1.0.1.exe** (about 9 MB) | The installer described above | You just want the screensaver. **Most people want this one.** |
-| **Reefscape-VCL-1.0.1-win64.zip** (4.6 MB) | `Reefscape.scr`, one self-contained file | You want the single screensaver file, to place and install by hand. |
-| **Reefscape-FMX-1.0.1-win64.zip** (25.8 MB) | `ReefscapeFMX.scr`, `ReefscapeFMX.exe` and `sk4d.dll` (three files that must stay together) | You also want the reef as a program in a window, or prefer the Skia-drawn build. |
+| **Reefscape-Setup-1.0.2.exe** (about 9 MB) | The installer described above | You just want the screensaver. **Most people want this one.** |
+| **Reefscape-VCL-1.0.2-win64.zip** (4.6 MB) | `Reefscape.scr`, one self-contained file | You want the single screensaver file, to place and install by hand. |
+| **Reefscape-FMX-1.0.2-win64.zip** (25.8 MB) | `ReefscapeFMX.scr`, `ReefscapeFMX.exe` and `sk4d.dll` (three files that must stay together) | You also want the reef as a program in a window, or prefer the Skia-drawn build. |
 
 Both show the same reef and share the same settings. Both need 64-bit Windows 10 or 11. Each zip has a `README.txt` with the full instructions below.
 
 ## Install the VCL screensaver from the zip
 
-1. Download **Reefscape-VCL-1.0.1-win64.zip**. Before unpacking, right-click the zip, choose **Properties**, tick **Unblock** at the bottom and click OK (this stops Windows blocking the file inside).
+1. Download **Reefscape-VCL-1.0.2-win64.zip**. Before unpacking, right-click the zip, choose **Properties**, tick **Unblock** at the bottom and click OK (this stops Windows blocking the file inside).
 2. Unpack it and put `Reefscape.scr` somewhere it can stay, for example a folder `C:\Reefscape`. Windows remembers where the file is, so don't leave it in Downloads if you tidy that folder.
 3. Right-click `Reefscape.scr` and choose **Install**. Screen Saver Settings opens with Reefscape selected.
 4. Set **Wait** to the minutes of idle time you want and click **OK**.
@@ -45,7 +49,7 @@ To try it without installing, right-click the file and choose **Test**. Move the
 
 ## Install the FMX version
 
-1. Download **Reefscape-FMX-1.0.1-win64.zip** and unblock the zip as above.
+1. Download **Reefscape-FMX-1.0.2-win64.zip** and unblock the zip as above.
 2. Unpack all three files into one folder where they can stay, for example `C:\ReefscapeFMX`. **`sk4d.dll` must be in the same folder as the `.scr` and `.exe`**; neither starts without it.
 3. As a screensaver: right-click `ReefscapeFMX.scr`, choose **Install**, set **Wait**, click **OK**.
 4. As a program: double-click `ReefscapeFMX.exe`. **F** or **F11** = full screen, **S** or right-click = settings, **Esc** = leave full screen or close.
@@ -55,7 +59,7 @@ To try it without installing, right-click the file and choose **Test**. Move the
 These files are not signed with a paid publisher certificate, so Windows SmartScreen may warn the first time you open one. Click **More info**, then **Run anyway**. You can check a download against `SHA256SUMS.txt`:
 
 ```
-Get-FileHash .\Reefscape-VCL-1.0.1-win64.zip -Algorithm SHA256
+Get-FileHash .\Reefscape-VCL-1.0.2-win64.zip -Algorithm SHA256
 ```
 
 ## Settings
