@@ -7,6 +7,10 @@ sub init()
     m.timeOffset = 0
     m.demo = false
     m.nightShade = m.top.FindNode("nightShade")
+    m.nightVeil = m.top.FindNode("nightVeil")
+    m.subLight = m.top.FindNode("subLight")
+    m.shadeK = 1.0
+    m.shadeLists = {}
     m.warm = m.top.FindNode("warmTint")
     m.rays = m.top.FindNode("rays")
     m.caustics = m.top.FindNode("caustics")
@@ -158,7 +162,7 @@ sub startCamera()
     anim.repeat = true
     anim.duration = 46
     anim.easeFunction = "linear"
-    layers = [["camFar", m.amp.far], ["camMid", m.amp.mid], ["camLight", m.amp.light], ["camNear", m.amp.near], ["camFront", m.amp.front], ["camJelly", m.amp.jelly], ["camGlow", m.amp.glow], ["camFarLight", m.amp.far], ["camMidLight", m.amp.mid]]
+    layers = [["camFar", m.amp.far], ["camMid", m.amp.mid], ["camLight", m.amp.light], ["camNear", m.amp.near], ["camFront", m.amp.front], ["camJelly", m.amp.jelly], ["camGlow", m.amp.glow], ["camFarLight", m.amp.far], ["camMidLight", m.amp.mid], ["camFarBack", m.amp.far], ["camSubLight", m.amp.far]]
     for each L in layers
         interp = anim.CreateChild("Vector2DFieldInterpolator")
         keys = []
@@ -871,8 +875,20 @@ sub updateLight()
     m.day = day
     ' around full moon the night is a little brighter and the moon glows through the surface
     mk = m.moonK * (1 - day)
-    m.nightShade.opacity = 0.74 * (1 - day) - 0.1 * mk
+    ' dark = how much of the night colour (0x020A1C) lies over the reef. It is put on in three parts that add up
+    ' to exactly that: a veil over everything (15% of it, in a correspondingly stronger blue), a black sheet over
+    ' the open water at the back, and the layers in between darkened by colour, so the lights among them stay bright
+    dark = 0.74 * (1 - day) - 0.1 * mk
+    veil = 0.15 * dark
+    keep = (1 - dark) / (1 - veil)
+    m.nightVeil.opacity = veil
+    m.nightVeil.visible = day < 0.995
+    m.nightShade.opacity = 1 - keep
     m.nightShade.visible = day < 0.995
+    ' (in small steps while it changes: every step recolours a few hundred images)
+    stepK = 0.012
+    if day <= 0 or day >= 1 then stepK = 0.002
+    if Abs(keep - m.shadeK) >= stepK then setShade(keep)
     m.moonGlow.opacity = 0.85 * mk
     m.moonGlow.visible = mk > 0.01
     m.warm.opacity = 0.42 * warm
@@ -888,6 +904,85 @@ sub updateLight()
     m.farLight.visible = lk > 0.005
     m.midLight.opacity = lk
     m.midLight.visible = lk > 0.005
+    m.subLight.opacity = lk
+    m.subLight.visible = lk > 0.005
+end sub
+
+' ---------- night darkness by colour ----------
+' Every image in front of the far-off lights is darkened through its blendColor (a Group has no colour of its
+' own to pass down). Each one's daytime colour is remembered, so the darkening never wears the colour away.
+
+' the images (and plain rectangles) inside a node, with their daytime colours
+sub collectShade(node as object, list as object, creatures as boolean)
+    t = node.subtype()
+    if t = "Animation" then return
+    if t = "Creature" and not creatures then return
+    field = ""
+    if t = "Poster" then field = "blendColor"
+    if t = "Rectangle" then field = "color"
+    if field <> "" then
+        ' (whole-number arithmetic: a colour such as 0xFFFFFFFF does not survive a trip through floating point)
+        c = node.getField(field)
+        if type(c) = "roString" or type(c) = "String" then
+            c = c.Replace("#", "").Replace("0x", "")
+            r = Val(Mid(c, 1, 2), 16)
+            g = Val(Mid(c, 3, 2), 16)
+            b = Val(Mid(c, 5, 2), 16)
+        else
+            r = (c >> 24) and 255
+            g = (c >> 16) and 255
+            b = (c >> 8) and 255
+        end if
+        list.Push({ n: node, f: field, r: r, g: g, b: b })
+    end if
+    for each ch in node.getChildren(-1, 0)
+        collectShade(ch, list, true)
+    end for
+end sub
+
+sub applyShade(list as object, k as float)
+    for each it in list
+        it.n.setField(it.f, rgb(it.r * k, it.g * k, it.b * k))
+    end for
+end sub
+
+sub setShade(k as float)
+    if m.shadeItems = invalid then
+        ' the scenery: collected once (the animals are collected as they appear, see shadeCreature)
+        m.shadeItems = []
+        for each id in ["camFar", "fog1", "camMid", "fog2", "camLight", "camNear", "camFront"]
+            root = m.top.FindNode(id)
+            if root.subtype() = "Poster" then
+                collectShade(root, m.shadeItems, false)
+            else
+                collectShadeScenery(root, m.shadeItems)
+            end if
+        end for
+    end if
+    m.shadeK = k
+    applyShade(m.shadeItems, k)
+    for each id in m.shadeLists
+        applyShade(m.shadeLists[id], k)
+    end for
+end sub
+
+sub collectShadeScenery(node as object, list as object)
+    for each ch in node.getChildren(-1, 0)
+        t = ch.subtype()
+        if t = "Poster" or t = "Rectangle" then
+            collectShade(ch, list, false)
+        else if t <> "Creature" and t <> "Animation" then
+            collectShadeScenery(ch, list)
+        end if
+    end for
+end sub
+
+' an animal that has just appeared (its images are new): remember them, and darken them if it is night
+sub shadeCreature(node as object)
+    list = []
+    collectShade(node, list, true)
+    m.shadeLists[node.id] = list
+    if m.shadeK < 0.999 then applyShade(list, m.shadeK)
 end sub
 
 ' Remote control (only reaches us when launched as an app, not as the screensaver):
@@ -1073,6 +1168,7 @@ sub startFishing(now as float)
     duration = rnd(15, 19)
     m.uid = m.uid + 1
     m.thief.callFunc("spawn", { kind: thieves[Int(Rnd(0) * thieves.Count())], uid: m.uid, depth: 0.74, dir: dir, amp: m.amp.near, mode: "steal", hookX: hx + 24 * 0.8, hookY: hy + 90 * 0.8, duration: duration, delay: 7, initial: false, y: hy, x: hx })
+    shadeCreature(m.thief)
     m.biteTimer.duration = 7 + duration * 0.68
     m.biteTimer.control = "start"
     m.fishState = "fishing"
@@ -1324,9 +1420,10 @@ sub buildSlots()
 
     ' a scuba diver far in the background, once in a while
     m.diverSlot = m.slots.Count()
-    ' glowing twins, drawn above the night shade: the diver's torch, the submarine's headlight, the anglerfish's lure
+    ' glowing twins, each in a light layer at its owner's depth: the diver's torch, the submarine's headlight,
+    ' the anglerfish's lure
     m.twins = {}
-    for each tw in [["diver", "diverlight", m.farLight], ["sub", "sublight", m.farLight], ["angler", "anglerlight", m.midLight]]
+    for each tw in [["diver", "diverlight", m.farLight], ["sub", "sublight", m.subLight], ["angler", "anglerlight", m.midLight]]
         n = tw[2].CreateChild("Creature")
         n.id = "twin_" + tw[0]
         m.twins[tw[0]] = { kind: tw[1], node: n }
@@ -1469,7 +1566,7 @@ sub spawnSlot(i as integer, initial as boolean)
         }
         tw = m.twins[kind]
         if tw <> invalid then
-            ' at night he carries a torch: its beam is a twin swimming the same path above the night shade
+            ' at night he carries a torch: its beam is a twin swimming the same path in a light layer
             cfg.sizeK = rnd(0.88, 1.12)
             cfg.speedK = rnd(0.85, 1.15)
             cfg.phase = rnd(0, 6.28)
@@ -1489,6 +1586,7 @@ sub spawnSlot(i as integer, initial as boolean)
             end if
         end if
         sl.nodes[k].callFunc("spawn", cfg)
+        if sl.layer = "far" or sl.layer = "mid" or sl.layer = "near" then shadeCreature(sl.nodes[k])
     end for
 end sub
 

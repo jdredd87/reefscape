@@ -49,6 +49,7 @@ type
     Sx, Sy: Single;           // scale
     Px, Py: Single;           // pivot for rotation and scale
     Opacity: Single;
+    Shade: Single;            // multiplies the colour of this node and of everything inside it (night darkness)
     Visible: Boolean;
     Tex: TTexture;            // posters
     W, H: Single;             // 0 = the image's own size
@@ -206,6 +207,7 @@ begin
   Sx := 1;
   Sy := 1;
   Opacity := 1;
+  Shade := 1;
   Visible := True;
   R := 1;
   G := 1;
@@ -351,16 +353,17 @@ end;
 
 { ---------- drawing ---------- }
 
-procedure DrawNode(N: TNode; const ParentM: TMat; Alpha: Single; const Clip: TClip);
+procedure DrawNode(N: TNode; const ParentM: TMat; Alpha, Shade: Single; const Clip: TClip);
 var
   M: TMat;
-  A, W, H, T: Single;
+  A, K, W, H, T: Single;
   I: Integer;
   C: TClip;
 begin
   if not N.Visible then Exit;
   A := Alpha * N.Opacity;
   if A <= 0.002 then Exit;
+  K := Shade * N.Shade;
   M := Mul(ParentM, N.LocalMatrix);
   case N.Kind of
     nkPoster:
@@ -370,10 +373,10 @@ begin
         if W = 0 then W := N.Tex.W;
         H := N.H;
         if H = 0 then H := N.Tex.H;
-        Renderer.DrawImage(N.Tex, M, W, H, N.R, N.G, N.B, A);
+        Renderer.DrawImage(N.Tex, M, W, H, N.R * K, N.G * K, N.B * K, A);
       end;
     nkRect:
-      Renderer.FillRect(M, N.W, N.H, N.R, N.G, N.B, A);
+      Renderer.FillRect(M, N.W, N.H, N.R * K, N.G * K, N.B * K, A);
   end;
   if N.Count = 0 then Exit;
   if N.HasClip then
@@ -394,11 +397,11 @@ begin
       C.Y1 := Min(C.Y1, Clip.Y1);
     end;
     Renderer.SetClip(C);
-    for I := 0 to N.Count - 1 do DrawNode(N[I], M, A, C);
+    for I := 0 to N.Count - 1 do DrawNode(N[I], M, A, K, C);
     Renderer.SetClip(Clip);
   end
   else
-    for I := 0 to N.Count - 1 do DrawNode(N[I], M, A, Clip);
+    for I := 0 to N.Count - 1 do DrawNode(N[I], M, A, K, Clip);
 end;
 
 procedure DrawTree(Root: TNode; const View: TMat);
@@ -406,7 +409,7 @@ var
   C: TClip;
 begin
   C := Default(TClip);
-  DrawNode(Root, View, 1, C);
+  DrawNode(Root, View, 1, 1, C);
 end;
 
 { ---------- TAnim ---------- }

@@ -31,13 +31,34 @@
   <children>
     <Poster id="bg" uri="pkg:/images/ocean/bg_water.png" width="8" height="1080" scale="[240,1]" />
 
-    <Group id="camFar">
+    <Group id="camFarBack">
       <Group id="farBack" />
+    </Group>
+
+    <!--
+      Night. The dark is laid over the open water here, at the very back. Everything nearer is darkened by colour
+      instead (see setShade in OceanScene.brs), and a thin blue veil goes over the whole reef further down; together
+      they look the same as one dark sheet over everything. Done this way a light can sit at its own depth: it
+      glows over what is behind it and is hidden by what is in front of it.
+    -->
+    <Rectangle id="nightShade" width="1920" height="1080" color="0x000000FF" opacity="0" />
+
+    <!-- the submarine's headlight: behind the far reef, like the submarine -->
+    <Group id="camSubLight">
+      <Group id="subLight" opacity="0" visible="false" />
+    </Group>
+
+    <Group id="camFar">
       <Poster id="reefFar" translation="[-40,520]" width="2000" height="440" />
       <Group id="farCreatures" />
     </Group>
 
     <Poster id="fog1" uri="pkg:/images/ocean/bg_water.png" width="8" height="1080" scale="[240,1]" opacity="0.38" />
+
+    <!-- Scuba Steve's torch beam: in front of the far reef, behind everything nearer -->
+    <Group id="camFarLight">
+      <Group id="farLight" opacity="0" visible="false" />
+    </Group>
 
     <Group id="camMid">
       <Poster id="reefMid" translation="[-80,580]" scale="[1.3543,1.3333]" />
@@ -46,6 +67,11 @@
     </Group>
 
     <Poster id="fog2" uri="pkg:/images/ocean/bg_water.png" width="8" height="1080" scale="[240,1]" opacity="0.14" />
+
+    <!-- the anglerfish's glowing lure: with the middle layer, behind the sand and the near animals -->
+    <Group id="camMidLight">
+      <Group id="midLight" opacity="0" visible="false" />
+    </Group>
 
     <Group id="camLight">
       <Group id="surfaceGroup" />
@@ -67,18 +93,9 @@
       <Group id="particles" />
     </Group>
 
-    <!-- day/night: warm sunrise/sunset light and the night shade; anything after these stays bright (glows) -->
-    <Rectangle id="nightShade" width="1920" height="1080" color="0x020A1CFF" opacity="0" />
+    <!-- day/night: the night's blue veil and the warm sunrise/sunset light; anything after these stays bright (glows) -->
+    <Rectangle id="nightVeil" width="1920" height="1080" color="0x0D43BBFF" opacity="0" />
     <Poster id="warmTint" scale="[30,2]" opacity="0" />
-
-    <!-- Scuba Steve's torch beam at night: moves with the far layer, drawn above the night shade -->
-    <Group id="camFarLight">
-      <Group id="farLight" opacity="0" visible="false" />
-    </Group>
-    <!-- the anglerfish's glowing lure: moves with the middle layer -->
-    <Group id="camMidLight">
-      <Group id="midLight" opacity="0" visible="false" />
-    </Group>
     <Group id="camGlow">
       <Group id="plankton" opacity="0" />
       <!-- full-moon nights: the moon glowing through the surface, and coral spawning -->

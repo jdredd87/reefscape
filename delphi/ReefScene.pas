@@ -103,12 +103,13 @@ type
     FClockArea: TRect;
     FHasClockArea: Boolean;
     // layers
-    FCams: array [0 .. 8] of TNode;
-    FCamAmp: array [0 .. 8] of Single;
+    FCams: array [0 .. 10] of TNode;
+    FCamAmp: array [0 .. 10] of Single;
     FLayers: array [TLayer] of TNode;
     FNearDecor, FMidDecor, FSurface, FRays, FCaustics, FBubbles, FGardenEels, FFishing, FParticles: TNode;
     FNearSec: TArray<TNode>;
-    FNightShade, FWarm, FFarLight, FMidLight, FGlow, FMoonGlow, FSpawnG: TNode;
+    FNightShade, FNightVeil, FWarm, FSubLight, FFarLight, FMidLight, FGlow, FMoonGlow, FSpawnG: TNode;
+    FShaded: TArray<TNode>;   // everything in front of the far-off lights: darkened by colour at night
     // light
     FHour, FDay, FTimeOffset, FCycleStart, FMoonK, FFromFull: Single;
     FCycleT0, FMoonCheckAt: Double;
@@ -225,6 +226,9 @@ const
   FarPeriod = 2000;
   MidPeriod = 2080;
   NearPeriod = 2200;
+  // the night colour is 0x020A1C; this share of it goes on as a veil of a correspondingly stronger blue
+  VeilShare = 0.15;
+  VeilColor = $0D43BB;
 
 type
   { Where a section's corals stand, as shifts from the original reef. Even sections use the original layout;
@@ -265,7 +269,8 @@ end;
 
 constructor TOceanScene.Create(const ASettings: TReefSettings; WinW, WinH: Integer);
 var
-  CamFar, CamMid, CamLight, CamNear, CamFront, CamFarLight, CamMidLight, CamGlow, CamJelly: TNode;
+  CamFarBack, CamSubLight, CamFar, CamMid, CamLight, CamNear, CamFront, CamFarLight, CamMidLight, CamGlow, CamJelly,
+    Fog1, Fog2: TNode;
   K: Integer;
 begin
   FSet := ASettings;
@@ -288,19 +293,40 @@ begin
 
   FullPoster(FRoot, 'bg_water', 1);
 
+  CamFarBack := FRoot.AddGroup('camFarBack');
+  FLayers[lFarBack] := CamFarBack.AddGroup('farBack');
+
+  { Night. The dark is laid over the open water here, at the very back. Everything nearer is darkened by colour
+    instead (Shade, see UpdateLight), and a thin blue veil goes over the whole reef further down; together they
+    look the same as one dark sheet over everything. Done this way, a light can sit at its own depth: it glows
+    over what is behind it and is hidden by what is in front of it. }
+  FNightShade := FRoot.AddRect(FW, 1080, $000000);
+  FNightShade.Opacity := 0;
+
+  // the submarine's headlight: behind the far reef, like the submarine
+  CamSubLight := FRoot.AddGroup('camSubLight');
+  FSubLight := CamSubLight.AddGroup('subLight');
+
   CamFar := FRoot.AddGroup('camFar');
-  FLayers[lFarBack] := CamFar.AddGroup('farBack');
   Tile(CamFar, 'reef_far', -40, 520, FarPeriod, 440, AmpFar);
   FLayers[lFar] := CamFar.AddGroup('farCreatures');
 
-  FullPoster(FRoot, 'bg_water', 0.38);   // fog
+  Fog1 := FullPoster(FRoot, 'bg_water', 0.38);   // fog
+
+  // Scuba Steve's torch beam: in front of the far reef, behind everything nearer
+  CamFarLight := FRoot.AddGroup('camFarLight');
+  FFarLight := CamFarLight.AddGroup('farLight');
 
   CamMid := FRoot.AddGroup('camMid');
   Tile(CamMid, 'reef_mid', -80, 580, MidPeriod, 520, AmpMid);
   FMidDecor := CamMid.AddGroup('midDecor');
   FLayers[lMid] := CamMid.AddGroup('midCreatures');
 
-  FullPoster(FRoot, 'bg_water', 0.14);   // fog
+  Fog2 := FullPoster(FRoot, 'bg_water', 0.14);   // fog
+
+  // the anglerfish's glowing lure: with the middle layer, behind the sand and the near animals
+  CamMidLight := FRoot.AddGroup('camMidLight');
+  FMidLight := CamMidLight.AddGroup('midLight');
 
   CamLight := FRoot.AddGroup('camLight');
   FSurface := CamLight.AddGroup('surfaceGroup');
@@ -319,17 +345,11 @@ begin
   CamFront := FRoot.AddGroup('camFront');
   FParticles := CamFront.AddGroup('particles');
 
-  // day/night: the night shade and warm sunrise/sunset light; anything after these stays bright (glows)
-  FNightShade := FRoot.AddRect(FW, 1080, $020A1C);
-  FNightShade.Opacity := 0;
+  // day/night: the night's blue veil and the warm sunrise/sunset light; anything after these stays bright (glows)
+  FNightVeil := FRoot.AddRect(FW, 1080, VeilColor);
+  FNightVeil.Opacity := 0;
   FWarm := FullPoster(FRoot, 'warm_grad', 0);
-
-  // Scuba Steve's torch beam at night: moves with the far layer, drawn above the night shade
-  CamFarLight := FRoot.AddGroup('camFarLight');
-  FFarLight := CamFarLight.AddGroup('farLight');
-  // the anglerfish's glowing lure: moves with the middle layer
-  CamMidLight := FRoot.AddGroup('camMidLight');
-  FMidLight := CamMidLight.AddGroup('midLight');
+  FShaded := [CamFar, Fog1, CamMid, Fog2, CamLight, CamNear, CamFront];
 
   CamGlow := FRoot.AddGroup('camGlow');
   FGlow := CamGlow.AddGroup('plankton');
@@ -357,6 +377,8 @@ begin
   FCams[6] := CamGlow;      FCamAmp[6] := AmpGlow;
   FCams[7] := CamFarLight;  FCamAmp[7] := AmpFar;
   FCams[8] := CamMidLight;  FCamAmp[8] := AmpMid;
+  FCams[9] := CamFarBack;   FCamAmp[9] := AmpFar;
+  FCams[10] := CamSubLight; FCamAmp[10] := AmpFar;
 
   // the fast cycle starts at the real time of day
   FCycleStart := Frac(Now) * 24;
@@ -1247,7 +1269,8 @@ end;
 
 procedure TOceanScene.UpdateLight;
 var
-  H, Day, Warm, Mk, Lk: Single;
+  H, Day, Warm, Mk, Lk, Dark, Veil, Keep: Single;
+  N: TNode;
 begin
   H := CurrentHour;
   FHour := H;
@@ -1264,8 +1287,17 @@ begin
   FDay := Day;
   // around full moon the night is a little brighter and the moon glows through the surface
   Mk := FMoonK * (1 - Day);
-  FNightShade.Opacity := 0.74 * (1 - Day) - 0.1 * Mk;
+  { Dark = how much of the night colour (VeilShare of VeilColor) lies over the reef. It is put on in three parts
+    that add up to exactly that: the veil over everything, a black sheet over the open water at the back, and
+    the layers in between darkened by colour, so that the lights among them stay bright. }
+  Dark := 0.74 * (1 - Day) - 0.1 * Mk;
+  Veil := VeilShare * Dark;
+  Keep := (1 - Dark) / (1 - Veil);
+  FNightVeil.Opacity := Veil;
+  FNightVeil.Visible := Day < 0.995;
+  FNightShade.Opacity := 1 - Keep;
   FNightShade.Visible := Day < 0.995;
+  for N in FShaded do N.Shade := Keep;
   FMoonGlow.Opacity := 0.85 * Mk;
   FMoonGlow.Visible := Mk > 0.01;
   FWarm.Opacity := 0.42 * Warm;
@@ -1278,6 +1310,8 @@ begin
   Lk := MaxF(0, 1 - Day * 2);
   FFarLight.Opacity := Lk;
   FFarLight.Visible := Lk > 0.005;
+  FSubLight.Opacity := Lk;
+  FSubLight.Visible := Lk > 0.005;
   FMidLight.Opacity := Lk;
   FMidLight.Visible := Lk > 0.005;
 end;
@@ -1692,9 +1726,10 @@ begin
     if X < FW + 100 then Resident('seahorse', mBob, 0.75, X, 735, 70, 42);
   end;
 
-  // glowing twins, drawn above the night shade: the diver's torch, the submarine's headlight, the anglerfish's lure
+  // glowing twins, each in a light layer at its owner's depth: the diver's torch, the submarine's headlight,
+  // the anglerfish's lure
   Twin('diver', 'diverlight', FFarLight);
-  Twin('sub', 'sublight', FFarLight);
+  Twin('sub', 'sublight', FSubLight);
   Twin('angler', 'anglerlight', FMidLight);
 
   // a scuba diver far in the background, once in a while
@@ -1817,7 +1852,7 @@ begin
     C.Night := FDay < 0.6;
     if HasTwin then
     begin
-      // its light is a twin swimming the very same path above the night shade
+      // its light is a twin swimming the very same path in a light layer
       C.Fixed := True;
       C.SizeK := Rnd(0.88, 1.12);
       C.SpeedK := Rnd(0.85, 1.15);

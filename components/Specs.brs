@@ -96,7 +96,7 @@ function getSpecs() as object
             { id: "torch", uri: "diver_torch", w: 80, x: 220, y: 52, night: true }
             { id: "hat", uri: "diver_hat", w: 90, x: 222, y: -8, season: "xmas", light: true }
         ] }
-        ' the diver's torch beam: a twin that swims the diver's exact path in a layer above the night shade
+        ' the diver's torch beam: a twin that swims the diver's exact path in a light layer just in front of him
         ' (same cx/cy/extent/scale/speed/bob as the diver, so the two stay together)
         diverlight: { cx: 100, cy: 66, minX: -104, maxX: 300, scale: 1.3, speed: 45, bob: 15, parts: [
             { id: "beam", uri: "diver_beam", w: 640, h: 300, x: 286, y: 23, px: 6, py: 90, light: true, anim: "rot", amp: 0.09, period: 7.0 }

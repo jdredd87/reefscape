@@ -277,7 +277,7 @@ begin
   Sp.Exhale := V(292, 70);
   Result.Add('diver', Sp);
 
-  // the diver's torch beam: a twin that swims the diver's exact path in a layer above the night shade
+  // the diver's torch beam: a twin that swims the diver's exact path in a light layer just in front of him
   // (same centre, extent, scale, speed and bob as the diver, so the two stay together)
   Result.Add('diverlight', S(100, 66, -104, 300, 1.3, 45, 15, [
     P('beam', 'diver_beam', 640, 286, 23).Tall(300).Pivot(6, 90).Lit.Swing(0.09, 7.0)]));
