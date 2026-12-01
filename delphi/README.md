@@ -10,6 +10,11 @@ Ready-built downloads are on the [Releases page](https://github.com/jdredd87/ree
 set, run `release\package.ps1 -Version x.y.z` (it builds both flavours and writes the zips and checksums to
 `release\out`), then publish them with `gh release create` and `release\RELEASE-NOTES.md`.
 
+`setup\` holds the installer (`ReefscapeSetup.exe`, built by `setup\build.ps1`): a small Delphi program that carries
+`Reefscape.scr` inside itself, installs it for the current user without administrator rights (in
+`%LOCALAPPDATA%\Programs\Reefscape`, with a Start menu shortcut and an entry under Installed apps), and is also the
+uninstaller. `/silent`, `/select` and `/uninstall` are its command-line switches (see `setup\SetupMain.pas`).
+
 ## Two projects, one reef
 
 | Project | What it is | Draws with |

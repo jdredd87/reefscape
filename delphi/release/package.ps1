@@ -1,6 +1,7 @@
 # Builds both Delphi flavours and packs the downloads for a GitHub release into release\out:
 #   Reefscape-VCL-<version>-win64.zip   Reefscape.scr + README.txt
 #   Reefscape-FMX-<version>-win64.zip   ReefscapeFMX.scr, ReefscapeFMX.exe, sk4d.dll + README.txt
+#   Reefscape-Setup-<version>.exe      the installer of the VCL screensaver (..\setup)
 #   SHA256SUMS.txt
 #   .\package.ps1 -Version 1.0.1
 param([string]$Version = '1.0.1')
@@ -10,6 +11,7 @@ Set-Location $PSScriptRoot
 # (each build script moves to its own folder, so they are called by full path)
 & (Join-Path $PSScriptRoot '..\build.ps1')
 & (Join-Path $PSScriptRoot '..\fmx\build.ps1')
+& (Join-Path $PSScriptRoot '..\setup\build.ps1')
 Set-Location $PSScriptRoot
 
 if (Test-Path out) { Get-ChildItem out | Remove-Item -Recurse -Force }
@@ -25,8 +27,9 @@ $fmx = "out\Reefscape-FMX-$Version-win64.zip"
 Compress-Archive -Path out\vcl\* -DestinationPath $vcl
 Compress-Archive -Path out\fmx\* -DestinationPath $fmx
 Remove-Item out\vcl, out\fmx -Recurse -Force
+Copy-Item ..\setup\bin\ReefscapeSetup.exe "out\Reefscape-Setup-$Version.exe"
 
-$sums = Get-ChildItem out\*.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name }
+$sums = Get-ChildItem out\*.zip, out\*.exe | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name }
 # Unix line ends, so that `sha256sum -c` accepts the file too
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'out\SHA256SUMS.txt'), (($sums -join "`n") + "`n"))
 Get-ChildItem out | ForEach-Object { "{0,12:N0}  {1}" -f $_.Length, $_.Name }

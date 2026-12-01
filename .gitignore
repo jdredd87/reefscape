@@ -40,3 +40,8 @@ delphi/fmx/__recovery/
 
 # packaged downloads (published as GitHub releases)
 delphi/release/out/
+delphi/setup/bin/
+delphi/setup/dcu/
+delphi/setup/*.res
+delphi/setup/Setup.rc
+delphi/setup/payload.zip
