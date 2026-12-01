@@ -28,13 +28,18 @@ That is all. It installs the screensaver (the VCL build, the same `Reefscape.scr
 - **Update:** run a newer installer over the old one.
 - **Remove:** Settings > Apps > Installed apps > Reefscape screensaver > Uninstall (or run the installer again and click **Remove**). This also deletes your saved Reefscape settings.
 
+### The FMX flavour has an installer too
+
+**Reefscape-Setup-FMX-1.0.2.exe** works the same way and installs the FMX build: the screensaver, plus the reef as a program in a window (**Reefscape (FMX)** in the Start menu). It goes in a folder of its own and is listed as *Reefscape screensaver (FMX)*, so it can sit beside the other one. The two share their settings, which are deleted when the last of them is removed.
+
 ## Or a zip: which download?
 
 | Download | What you get | Choose it if |
 |---|---|---|
 | **Reefscape-Setup-1.0.2.exe** (about 9 MB) | The installer described above | You just want the screensaver. **Most people want this one.** |
+| **Reefscape-Setup-FMX-1.0.2.exe** (about 22 MB) | The installer of the FMX flavour | You also want the reef as a program in a window, or prefer the Skia-drawn build. |
 | **Reefscape-VCL-1.0.2-win64.zip** (4.6 MB) | `Reefscape.scr`, one self-contained file | You want the single screensaver file, to place and install by hand. |
-| **Reefscape-FMX-1.0.2-win64.zip** (25.8 MB) | `ReefscapeFMX.scr`, `ReefscapeFMX.exe` and `sk4d.dll` (three files that must stay together) | You also want the reef as a program in a window, or prefer the Skia-drawn build. |
+| **Reefscape-FMX-1.0.2-win64.zip** (25.8 MB) | `ReefscapeFMX.scr`, `ReefscapeFMX.exe` and `sk4d.dll` (three files that must stay together) | You want the FMX files themselves, to place and install by hand. |
 
 Both show the same reef and share the same settings. Both need 64-bit Windows 10 or 11. Each zip has a `README.txt` with the full instructions below.
 
@@ -88,7 +93,7 @@ Right-click the `.scr` and choose **Configure**, or click **Settings...** in Scr
 - The artwork is drawn for 1920 × 1080; on a 4K monitor it is enlarged and a little soft.
 - With several monitors on an older graphics chip, *Main screen only* or *The same reef on every screen* is lighter than the default.
 - The FMX version is built for Windows here. Its source also targets FireMonkey's other platforms, but those have not been built or tested.
-- The installer was tested by installing, choosing Reefscape (Screen Saver Settings opened with it chosen) and uninstalling; its own window was not clicked through by hand before release.
+- The installers were tested by installing and uninstalling without their windows (the first one also by choosing Reefscape, which opened Screen Saver Settings with it chosen); the FMX installer's window was not clicked through by hand before release.
 - Installing through Screen Saver Settings and the small preview there follow the standard Windows screensaver switches (`/s`, `/c`, `/p`), which were tested directly; the Settings dialog itself was not driven during testing. Please open an issue if anything misbehaves.
 
 ## Command line
