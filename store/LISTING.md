@@ -27,6 +27,8 @@ Reefscape is a screensaver, not an app: turn it on in Settings > Theme > Screens
 No account, no ads, no internet needed, and no data collected.
 
 ## Release notes
+1.2.9: At night, Scuba Steve's torch beam, the submarine's headlight and the anglerfish's glowing lure no longer shine over animals and corals that are nearer than they are: nearer things now pass in front of the light.
+
 1.2.8: New visitors: a rare pufferfish that puffs up when a shark comes near and drifts away, an anglerfish with a glowing lure at night, and Captain Greg's tiny yellow submarine far in the distance. At night Scuba Steve carries a dive torch, and in December he wears a Santa hat. Smaller download.
 
 1.2.6: If Reefscape is opened from a home-screen tile, it now explains where to turn it on (Settings > Theme > Screensavers) instead of sitting on a blank loading screen.
@@ -51,7 +53,7 @@ No account, no ads, no internet needed, and no data collected.
 - Screenshots 1920x1080: screenshots/1-reef-day.jpg ... 6-clock.jpg (settings-screen.jpg is a spare)
 
 ## Package
-- ../signing/Reefscape-1.2.8.pkg (signed; keep ../signing/SIGNING-KEY.txt safe)
+- ../signing/Reefscape-1.2.9.pkg (signed; keep ../signing/SIGNING-KEY.txt safe)
 
 ## Web pages the profile asks for
 - Privacy policy: privacy-policy.html
