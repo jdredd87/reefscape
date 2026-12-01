@@ -9,8 +9,8 @@ BEGIN
 END
 
 1 VERSIONINFO
-FILEVERSION 1,0,0,0
-PRODUCTVERSION 1,0,0,0
+FILEVERSION 1,0,1,0
+PRODUCTVERSION 1,0,1,0
 FILEOS 0x4
 FILETYPE 0x1
 BEGIN
@@ -20,11 +20,11 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Steven Chesser\0"
       VALUE "FileDescription", "Reefscape screensaver\0"
-      VALUE "FileVersion", "1.0.0\0"
+      VALUE "FileVersion", "1.0.1\0"
       VALUE "InternalName", "Reefscape\0"
       VALUE "OriginalFilename", "Reefscape.scr\0"
       VALUE "ProductName", "Reefscape\0"
-      VALUE "ProductVersion", "1.0.0\0"
+      VALUE "ProductVersion", "1.0.1\0"
     END
   END
   BLOCK "VarFileInfo"

@@ -2,8 +2,8 @@
 #   Reefscape-VCL-<version>-win64.zip   Reefscape.scr + README.txt
 #   Reefscape-FMX-<version>-win64.zip   ReefscapeFMX.scr, ReefscapeFMX.exe, sk4d.dll + README.txt
 #   SHA256SUMS.txt
-#   .\package.ps1 -Version 1.0.0
-param([string]$Version = '1.0.0')
+#   .\package.ps1 -Version 1.0.1
+param([string]$Version = '1.0.1')
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
