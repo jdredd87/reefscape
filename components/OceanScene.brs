@@ -704,7 +704,9 @@ sub updateScatter()
                                 if p.y > 860 then away = -1
                                 ' swimming towards the shark's mouth: turn round first
                                 turn = (p.node.dir = -sd and ahead > 0)
-                                p.node.callFunc("flee", { awayY: away, turn: turn })
+                                ' a fleeing animal is rebuilt from new images, which start out in their daytime colours
+                                ' (not the pufferfish: it keeps its images and puffs up)
+                                if p.node.callFunc("flee", { awayY: away, turn: turn }) and p.kind <> "puffer" then shadeCreature(p.node)
                             end if
                         end if
                     end for
@@ -721,7 +723,9 @@ sub updateScatter()
                     for each sh in liveCreatures(layer)
                         if sh.kind = "shark" then
                             ahead = (p.x - sh.x) * sh.node.dir
-                            if ahead > 420 * sh.s + 150 and ahead < 420 * sh.s + 750 and Abs(sh.y - p.y) < 300 then p.node.callFunc("flee", { awayY: -1, turn: false })
+                            if ahead > 420 * sh.s + 150 and ahead < 420 * sh.s + 750 and Abs(sh.y - p.y) < 300 then
+                                p.node.callFunc("flee", { awayY: -1, turn: false })
+                            end if
                         end if
                     end for
                 end for
