@@ -5,10 +5,31 @@ An animated coral reef screensaver. It comes in three flavours that share the sa
 | Flavour | What it is | Built with | Where |
 |---|---|---|---|
 | **Roku** | Screensaver in the Roku Streaming Store | BrightScript / SceneGraph | this folder |
-| **Windows (VCL)** | Windows screensaver, a single `Reefscape.scr` | Delphi 13, VCL, drawn with OpenGL | [`delphi/`](delphi/README.md) |
-| **FMX** | The same reef as a FireMonkey app | Delphi 13, FMX, drawn with Skia | [`delphi/fmx/`](delphi/README.md#the-fmx-app) |
+| **Windows (VCL)** | Windows screensaver, a single `Reefscape.scr`, with an installer | Delphi 13, VCL, drawn with OpenGL | [`delphi/`](delphi/README.md) |
+| **FMX** | The same reef as a FireMonkey app and screensaver, with an installer | Delphi 13, FMX, drawn with Skia | [`delphi/fmx/`](delphi/README.md#the-fmx-app) |
 
-**Download for Windows:** ready-built screensavers are on the [Releases page](https://github.com/jdredd87/reefscape/releases), with install instructions.
+## Download for Windows
+
+Get the newest version from the [latest release](https://github.com/jdredd87/reefscape/releases/latest) (64-bit Windows 10 or 11):
+
+| Download | What it does |
+|---|---|
+| **Reefscape-Setup-*x.y.z*.exe** | **The installer; most people want this one.** Run it and click Install: it installs the screensaver and opens Screen Saver Settings with Reefscape chosen. |
+| **Reefscape-Setup-FMX-*x.y.z*.exe** | The installer of the FMX flavour: the screensaver, plus the reef as a program in a window. |
+| **Reefscape-VCL-*x.y.z*-win64.zip** | Just `Reefscape.scr`, to place and install by hand. |
+| **Reefscape-FMX-*x.y.z*-win64.zip** | The FMX files (`.scr`, `.exe`, `sk4d.dll`), to place and install by hand. |
+
+About the installers:
+
+- They install for your Windows account only, so they never ask for an administrator password.
+- The files are not signed with a paid publisher certificate, so Windows may show "Windows protected your PC" the
+  first time: click **More info**, then **Run anyway**. `SHA256SUMS.txt` on the release page lets you check a download.
+- To change the settings, open Screen Saver Settings and click **Settings...**. If you later pick another
+  screensaver, **Reefscape screensaver** in the Start menu brings Reefscape back.
+- To update, run a newer installer over the old one. To remove, use Settings > Apps > Installed apps.
+- The two flavours can be installed side by side and share their settings.
+
+The release page has the full instructions, including installing from the zips.
 
 The two Delphi flavours fill ultrawide and multiple monitors with one continuous reef:
 
@@ -127,6 +148,9 @@ BrightScript in `components\`:
   file drawn with OpenGL. Right-click it and choose Install.
 - **FMX app** (`delphi\fmx\ReefscapeFMX.dproj`, or `delphi\fmx\build.ps1`): the same reef drawn with Skia. It takes
   the same command line as the screensaver (`/s`, `/w`, `/c`, `/p`) and needs `sk4d.dll` beside it.
+- **Installers** (`delphi\setup`, `build.ps1` and `build.ps1 -Fmx`): one small Delphi program, built once per
+  flavour, that carries the screensaver inside itself, installs it for the current user and is also the
+  uninstaller. No third-party installer tool is needed.
 
 Both widen the reef to fit ultrawide and multiple monitors, offer four choices for more than one screen (one wide
 reef, the same reef on each, a different reef on each, main screen only) and show the date and time on the main

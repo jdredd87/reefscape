@@ -6,9 +6,11 @@ to the other.
 
 ![One reef across four monitors](docs/wide-reef.jpg)
 
-Ready-built downloads are on the [Releases page](https://github.com/jdredd87/reefscape/releases). To make a new
-set, run `release\package.ps1 -Version x.y.z` (it builds both flavours and writes the zips and checksums to
-`release\out`), then publish them with `gh release create` and `release\RELEASE-NOTES.md`.
+Ready-built downloads (an installer and a zip for each flavour) are on the
+[Releases page](https://github.com/jdredd87/reefscape/releases); the front page of this repository says which to
+pick. To make a new set, run `release\package.ps1 -Version x.y.z` (it builds both flavours and their installers and
+writes the installers, zips and checksums to `release\out`), then publish them with `gh release create` and
+`release\RELEASE-NOTES.md`.
 
 `setup\` holds the installers (`ReefscapeSetup.exe`, built by `setup\build.ps1`, and `ReefscapeSetupFMX.exe` for the
 FMX flavour, built from the same source by `setup\build.ps1 -Fmx`): a small Delphi program that carries
